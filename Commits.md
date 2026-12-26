@@ -17,7 +17,8 @@ What each commit added and who authored it.
 | 9 | `ebb79d5` | shlokstack | Add the API and live feed | API, WebSocket hub with missed-ball replay, match engine, predictions, server start | `server/routes.js`, `hub.js`, `app.js`, `index.js`, `match/engine.js` |
 | 10 | `ad19414` | shlokstack | Add the web app | Mobile screens, live updates, offline scorecard, installable app, icons | `public/`, `scripts/make-icons.py` |
 | 11 | `f781f8b` | shlokstack | Add unit, contract and load tests | Checks for scoring rules, the API contract and many fans at once | `test/`, `scripts/load-test.js` |
-| 12 | filled in next commit | shlokstack | Add the deploy settings | Render service settings; secrets are entered on the host, not stored here | `render.yaml` |
+| 12 | `86347f4` | shlokstack | Add the deploy settings | Render service settings; secrets are entered on the host, not stored here | `render.yaml` |
+| 13 | filled in next commit | shlokstack | Run the app in Singapore | Hosting region close to users in India and next to the database | `render.yaml` |
 
 ## Still to commit
 
