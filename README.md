@@ -1,8 +1,30 @@
 # Krikbuzz Live
 
+**Live app: https://krikbuzz-live-73dl.onrender.com** (free hosting: the first visit after a quiet spell can take about a minute)
+
 A real-time cricket match centre: live score, ball-by-ball feed with AI commentary, over predictions with a leaderboard, moderated fan chat and "Ask the match". An endless simulated match (`demo`) is always on.
 
 Built with Node, Express, `ws` and Postgres. The web client is plain HTML, CSS and JavaScript with no build step.
+
+## Tech stack
+
+| Part | What we used | What it does here |
+| --- | --- | --- |
+| Runtime | Node.js 22.9 or newer | runs the server |
+| Web server | Express 5 | the HTTP API and static files |
+| Live updates | WebSockets (`ws`) | pushes each ball to every fan |
+| Database | PostgreSQL (`pg`), hosted on Neon | users, balls, predictions, chat, summaries, push subscriptions |
+| Local database | PGlite | Postgres inside Node, so local runs and tests need no setup |
+| AI | Groq, model `openai/gpt-oss-20b` | commentary, Ask the match, chat moderation, innings summary |
+| AI alternative | Google Gemini, model `gemini-3.5-flash-lite` | used when only a Gemini key is set |
+| Login | JSON Web Tokens (`jsonwebtoken`), scrypt password hashing | sign up, log in, fan and admin roles |
+| Push alerts | Web Push (`web-push`) | wicket notifications |
+| Scaling (optional) | Redis pub/sub (`ioredis`) | shares balls between several instances |
+| Web client | HTML, CSS and JavaScript, no framework or build step | the mobile-first screens |
+| Offline and install | Service worker and web app manifest | installable app, last scorecard offline |
+| Voice | Web Speech API | spoken questions |
+| Tests | Node's built-in test runner, a load test script | unit, contract and load tests |
+| Hosting | Render, Singapore region | runs the app |
 
 ## Run it
 
@@ -17,12 +39,22 @@ With no `DATABASE_URL` it uses PGlite (Postgres inside Node) in `./data`. With n
 
 ## Put it online (Render and Neon, both have free plans)
 
-1. Create a Postgres database at neon.tech and copy its connection string.
+1. Create a Postgres database at neon.tech and copy its connection string (we use the Singapore region, next to the app).
 2. Push this repository to GitHub, then in Render choose **New, Blueprint** and pick it (`render.yaml`).
-3. Fill in `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `GROQ_API_KEY` or `GEMINI_API_KEY`.
+3. Fill in `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `GROQ_API_KEY` (from console.groq.com) or `GEMINI_API_KEY`.
 4. Check `/api/health`, then run `node scripts/load-test.js https://your-app.onrender.com 50 30`.
 
 A free Render service sleeps when idle. Point an uptime monitor at `/api/health` while it is being judged.
+
+## Checked on the live app (26 December 2026)
+
+| Check | Result |
+| --- | --- |
+| `GET /api/health` | `{"status":"ok"}` |
+| Reconnect after 10 seconds offline | 24 balls in a row received, none missing, none repeated |
+| 50 fans at once, from one computer (`scripts/load-test.js`, 20 s) | all 8 balls reached every fan, 9 ms worst spread, no failed connections |
+| AI commentary | 15 of 25 balls written by the model, the rest by the built-in template |
+| Offline, in Chrome | the last score still shows after a reload with no network |
 
 ## API
 
