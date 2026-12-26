@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8c1c3c">
+<title>Krikbuzz Live</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>krikbuzz live</h1>
+    <span id="conn" role="status">Connecting</span>
+    <button id="account" type="button">Log in</button>
+  </header>
+
+  <section class="hero" aria-label="Scoreboard">
+    <div id="board"><p class="soft">Loading the match…</p></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Match sections">
+    <button role="tab" id="t-live" aria-controls="live" aria-selected="true">Live</button>
+    <button role="tab" id="t-card" aria-controls="card" aria-selected="false">Scorecard</button>
+    <button role="tab" id="t-ranks" aria-controls="ranks" aria-selected="false">Ranks</button>
+    <button role="tab" id="t-chat" aria-controls="chat" aria-selected="false">Chat</button>
+    <button role="tab" id="t-ask" aria-controls="ask" aria-selected="false">Ask</button>
+  </nav>
+
+  <main>
+    <div id="live" role="tabpanel" aria-labelledby="t-live">
+      <div id="thisover" class="thisover"></div>
+      <div class="call">
+        <div class="row"><h2 id="calltitle">Call the next over</h2><small>Right range 10, next range 3</small></div>
+        <div id="buckets" class="buckets" role="group" aria-labelledby="calltitle">
+          <button type="button" data-b="0-5" aria-pressed="false">0–5</button>
+          <button type="button" data-b="6-10" aria-pressed="false">6–10</button>
+          <button type="button" data-b="11+" aria-pressed="false">11+</button>
+        </div>
+        <p id="callmsg" role="status"></p>
+      </div>
+      <p id="announce" class="sr" aria-live="polite"></p>
+      <ol id="feed" class="feed" aria-label="Ball by ball"></ol>
+      <button id="simulate" class="btn wide" type="button" hidden>Bowl next ball (admin)</button>
+    </div>
+
+    <div id="card" role="tabpanel" aria-labelledby="t-card" hidden></div>
+
+    <div id="ranks" role="tabpanel" aria-labelledby="t-ranks" hidden>
+      <div class="pad"><button id="alerts" class="btn wide" type="button">Alert me on wickets</button><p id="alertmsg" role="status"></p></div>
+      <div id="mine"></div>
+      <h2 class="pad">Leaderboard</h2>
+      <ol id="board-list" class="ranks"></ol>
+    </div>
+
+    <div id="chat" role="tabpanel" aria-labelledby="t-chat" class="column" hidden>
+      <ol id="messages" class="messages" aria-live="polite" aria-label="Fan chat"></ol>
+      <p id="chatmsg" class="error" role="alert"></p>
+      <form id="chatform" class="send">
+        <label class="sr" for="chattext">Message</label>
+        <input id="chattext" maxlength="300" placeholder="Write a message" autocomplete="off">
+        <button class="btn">Send</button>
+      </form>
+    </div>
+
+    <div id="ask" role="tabpanel" aria-labelledby="t-ask" class="column" hidden>
+      <ol id="answers" class="messages" aria-live="polite" aria-label="Questions and answers">
+        <li class="bubble">Ask about this match, for example “Who is the top scorer?”</li>
+      </ol>
+      <form id="askform" class="send">
+        <label class="sr" for="asktext">Question</label>
+        <input id="asktext" maxlength="300" placeholder="Ask about this match" autocomplete="off">
+        <button id="mic" type="button" class="btn ghost" aria-label="Ask by voice" hidden>Speak</button>
+        <button class="btn">Ask</button>
+      </form>
+    </div>
+  </main>
+
+  <dialog id="auth" aria-labelledby="authtitle">
+    <form id="authform">
+      <h2 id="authtitle">Log in</h2>
+      <p class="soft">To predict overs, chat and ask the match.</p>
+      <label id="namefield" hidden>Name<input name="name" maxlength="40" autocomplete="nickname"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Password<input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <p id="autherror" class="error" role="alert"></p>
+      <button class="btn wide" id="authsubmit">Log in</button>
+      <button type="button" class="link" id="authswitch">New here? Create an account</button>
+      <button type="button" class="link" id="authclose">Keep watching without an account</button>
+    </form>
+  </dialog>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
