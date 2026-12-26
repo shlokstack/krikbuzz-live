@@ -8,7 +8,8 @@ What each commit added, who authored it and when. Times are IST, taken from Git.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `4afc0a6` | 26 Dec 2026, 12:42 | shlokstack | Set up the project and its dependencies | Project setup: package list, locked versions, ignored files and a sample settings file with no secrets | `.gitignore`, `package.json`, `package-lock.json`, `.env.example` |
 | 2 | `f10620c` | 26 Dec 2026, 12:45 | shlokstack | Add the commit log | This log of what each commit adds and who authored it | `Commits.md` |
-| 3 | filled in next commit | 26 Dec 2026 | shlokstack | Add cricket scoring rules and match simulator | Runs, wickets, overs, run rate, strike rotation and results; prediction points; the next ball of the demo match | `server/match/score.js`, `predict.js`, `simulator.js` |
+| 3 | `443a044` | 26 Dec 2026, 12:46 | shlokstack | Add cricket scoring rules and match simulator | Runs, wickets, overs, run rate, strike rotation and results; prediction points; the next ball of the demo match | `server/match/score.js`, `predict.js`, `simulator.js` |
+| 4 | filled in next commit | 26 Dec 2026 | shlokstack | Add the MIT license | Licence terms for the code | `LICENSE` |
 
 ## Still to commit
 
@@ -19,7 +20,7 @@ What each commit added, who authored it and when. Times are IST, taken from Git.
 | AI, moderation and alerts | Commentary, Ask the match, chat moderation, innings summary, wicket alerts | `server/ai/`, `server/push.js` |
 | Web app | Mobile screens, offline scorecard, icons | `public/`, `scripts/make-icons.py` |
 | Tests | Unit, contract and load tests | `test/`, `scripts/load-test.js` |
-| Docs and deploy | Setup guide and hosting settings | `README.md`, `render.yaml` |
+| Deploy | Hosting settings | `render.yaml` |
 
 ## Keeping this up to date
 
