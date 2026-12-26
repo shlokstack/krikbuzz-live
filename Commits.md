@@ -1,16 +1,17 @@
 # Commit log
 
-What each commit added, who authored it and when. Times are IST, taken from Git.
+What each commit added and who authored it.
 
 ## Committed
 
-| # | Commit | Date and time | Author | Message | What it added | Files |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | `4afc0a6` | 26 Dec 2026, 12:42 | shlokstack | Set up the project and its dependencies | Project setup: package list, locked versions, ignored files and a sample settings file with no secrets | `.gitignore`, `package.json`, `package-lock.json`, `.env.example` |
-| 2 | `f10620c` | 26 Dec 2026, 12:45 | shlokstack | Add the commit log | This log of what each commit adds and who authored it | `Commits.md` |
-| 3 | `443a044` | 26 Dec 2026, 12:46 | shlokstack | Add cricket scoring rules and match simulator | Runs, wickets, overs, run rate, strike rotation and results; prediction points; the next ball of the demo match | `server/match/score.js`, `predict.js`, `simulator.js` |
-| 4 | `304a025` | 26 Dec 2026, 12:46 | shlokstack | Add the MIT license | Licence terms for the code | `LICENSE` |
-| 5 | filled in next commit | 26 Dec 2026 | shlokstack | Add the README | What the app does, how to run and deploy it, the API and how it works | `README.md` |
+| # | Commit | Author | Message | What it added | Files |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `4afc0a6` | shlokstack | Set up the project and its dependencies | Project setup: package list, locked versions, ignored files and a sample settings file with no secrets | `.gitignore`, `package.json`, `package-lock.json`, `.env.example` |
+| 2 | `f10620c` | shlokstack | Add the commit log | This log of what each commit adds and who authored it | `Commits.md` |
+| 3 | `443a044` | shlokstack | Add cricket scoring rules and match simulator | Runs, wickets, overs, run rate, strike rotation and results; prediction points; the next ball of the demo match | `server/match/score.js`, `predict.js`, `simulator.js` |
+| 4 | `304a025` | shlokstack | Add the MIT license | Licence terms for the code | `LICENSE` |
+| 5 | `f9ee135` | shlokstack | Add the README | What the app does, how to run and deploy it, the API and how it works | `README.md` |
+| 6 | filled in next commit | shlokstack | Remove dates from the commit log | A shorter log without the date column | `Commits.md` |
 
 ## Still to commit
 
