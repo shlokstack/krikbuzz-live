@@ -1,0 +1,26 @@
+# Commit log
+
+What each commit added, who authored it and when. Times are IST, taken from Git.
+
+## Committed
+
+| # | Commit | Date and time | Author | Message | What it added | Files |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `4afc0a6` | 26 Dec 2026, 12:42 | shlokstack | Set up the project and its dependencies | Project setup: package list, locked versions, ignored files and a sample settings file with no secrets | `.gitignore`, `package.json`, `package-lock.json`, `.env.example` |
+| 2 | filled in next commit | 26 Dec 2026 | shlokstack | Add the commit log | This log of what each commit adds and who authored it | `Commits.md` |
+
+## Still to commit
+
+| Part | What it adds | Files |
+| --- | --- | --- |
+| Scoring and simulator | Cricket scoring rules, prediction points and the endless demo match | `server/match/score.js`, `predict.js`, `simulator.js` |
+| Database and login | Storage, sign up, log in, fan and admin roles, settings | `server/db.js`, `auth.js`, `config.js` |
+| API and live feed | API, WebSocket hub with missed-ball replay, predictions, server start | `server/routes.js`, `hub.js`, `app.js`, `index.js`, `match/engine.js` |
+| AI, moderation and alerts | Commentary, Ask the match, chat moderation, innings summary, wicket alerts | `server/ai/`, `server/push.js` |
+| Web app | Mobile screens, offline scorecard, icons | `public/`, `scripts/make-icons.py` |
+| Tests | Unit, contract and load tests | `test/`, `scripts/load-test.js` |
+| Docs and deploy | Setup guide and hosting settings | `README.md`, `render.yaml` |
+
+## Keeping this up to date
+
+With each commit, move its part to the first table. A commit cannot contain its own ID, so the ID is filled in with the next commit.
