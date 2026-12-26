@@ -7,13 +7,13 @@ What each commit added, who authored it and when. Times are IST, taken from Git.
 | # | Commit | Date and time | Author | Message | What it added | Files |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `4afc0a6` | 26 Dec 2026, 12:42 | shlokstack | Set up the project and its dependencies | Project setup: package list, locked versions, ignored files and a sample settings file with no secrets | `.gitignore`, `package.json`, `package-lock.json`, `.env.example` |
-| 2 | filled in next commit | 26 Dec 2026 | shlokstack | Add the commit log | This log of what each commit adds and who authored it | `Commits.md` |
+| 2 | `f10620c` | 26 Dec 2026, 12:45 | shlokstack | Add the commit log | This log of what each commit adds and who authored it | `Commits.md` |
+| 3 | filled in next commit | 26 Dec 2026 | shlokstack | Add cricket scoring rules and match simulator | Runs, wickets, overs, run rate, strike rotation and results; prediction points; the next ball of the demo match | `server/match/score.js`, `predict.js`, `simulator.js` |
 
 ## Still to commit
 
 | Part | What it adds | Files |
 | --- | --- | --- |
-| Scoring and simulator | Cricket scoring rules, prediction points and the endless demo match | `server/match/score.js`, `predict.js`, `simulator.js` |
 | Database and login | Storage, sign up, log in, fan and admin roles, settings | `server/db.js`, `auth.js`, `config.js` |
 | API and live feed | API, WebSocket hub with missed-ball replay, predictions, server start | `server/routes.js`, `hub.js`, `app.js`, `index.js`, `match/engine.js` |
 | AI, moderation and alerts | Commentary, Ask the match, chat moderation, innings summary, wicket alerts | `server/ai/`, `server/push.js` |
