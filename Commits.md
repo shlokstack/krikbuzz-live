@@ -11,13 +11,13 @@ What each commit added and who authored it.
 | 3 | `443a044` | shlokstack | Add cricket scoring rules and match simulator | Runs, wickets, overs, run rate, strike rotation and results; prediction points; the next ball of the demo match | `server/match/score.js`, `predict.js`, `simulator.js` |
 | 4 | `304a025` | shlokstack | Add the MIT license | Licence terms for the code | `LICENSE` |
 | 5 | `f9ee135` | shlokstack | Add the README | What the app does, how to run and deploy it, the API and how it works | `README.md` |
-| 6 | filled in next commit | shlokstack | Remove dates from the commit log | A shorter log without the date column | `Commits.md` |
+| 6 | `f98e060` | shlokstack | Remove dates from the commit log | A shorter log without the date column | `Commits.md` |
+| 7 | filled in next commit | shlokstack | Add database, login and settings | Postgres tables, sign up and log in, hashed passwords, fan and admin roles, settings from the environment | `server/db.js`, `auth.js`, `config.js` |
 
 ## Still to commit
 
 | Part | What it adds | Files |
 | --- | --- | --- |
-| Database and login | Storage, sign up, log in, fan and admin roles, settings | `server/db.js`, `auth.js`, `config.js` |
 | API and live feed | API, WebSocket hub with missed-ball replay, predictions, server start | `server/routes.js`, `hub.js`, `app.js`, `index.js`, `match/engine.js` |
 | AI, moderation and alerts | Commentary, Ask the match, chat moderation, innings summary, wicket alerts | `server/ai/`, `server/push.js` |
 | Web app | Mobile screens, offline scorecard, icons | `public/`, `scripts/make-icons.py` |
