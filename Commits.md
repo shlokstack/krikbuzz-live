@@ -26,7 +26,8 @@ What each commit added and who authored it, followed by the problems we hit and 
 | 18 | `4cd2427` | shlokstack | Add touch and motion effects | Longer boundary flash, sliding tab highlight, loading placeholders, progress buttons, alert switch, account menu with hold to log out, ball search, saved hearts | `public/`, `README.md` |
 | 19 | `11542cd` | shlokstack | Stay inside the free AI limits | AI lines are saved and reused with new names; another model or provider takes over when one is full | `server/`, `test/`, `README.md` |
 | 20 | `c1fd2ef` | shlokstack | Document the API keys and the uptime monitor | Which keys are used and where they are set, and how the free server is kept awake | `README.md` |
-| 21 | filled in next commit | shlokstack | Log the problems and their fixes | Every commit so far, and what went wrong along the way | `Commits.md` |
+| 21 | `a2af0c1` | shlokstack | Log the problems and their fixes | Every commit so far, and what went wrong along the way | `Commits.md` |
+| 22 | filled in next commit | shlokstack | Add the logo and a green live dot | A ball with a stitched seam on the app icons, browser tab and header | `public/`, `scripts/make-icons.py` |
 
 ## Problems and how we fixed them
 
