@@ -186,15 +186,25 @@ let pending;
 const refresh = () => (pending ??= setTimeout(() => { pending = null; loadMatch().catch(() => {}); }, 120));
 
 // ---------- live connection ----------
+let socket;
+// The header says whether the score on screen is live or the copy saved on this device.
+function showConnection() {
+  const live = navigator.onLine && socket?.readyState === 1;
+  $('conn').textContent = live ? 'Live' : navigator.onLine ? 'Reconnecting' : 'Offline, last saved score';
+  $('conn').className = live ? 'on' : '';
+}
+addEventListener('online', showConnection);
+addEventListener('offline', showConnection);
+
 function connect() {
   const since = lastSeq;
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?matchId=demo&since=${since}`);
+  socket = ws;
   let replayed = 0;
   const openedAt = Date.now();
   ws.onopen = () => {
     retry = 0;
-    $('conn').textContent = 'Live';
-    $('conn').className = 'on';
+    showConnection();
   };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
@@ -225,8 +235,7 @@ function connect() {
     else if (msg.type === 'summary') refresh();
   };
   ws.onclose = () => {
-    $('conn').textContent = 'Reconnecting';
-    $('conn').className = '';
+    showConnection();
     setTimeout(connect, Math.min(5000, 500 * 2 ** retry++));
   };
   if (since && retry) {
