@@ -72,9 +72,9 @@ dialog::backdrop{background:#17131acc}
 dialog label{display:block;margin-top:12px;font-weight:600;font-size:13.5px}
 dialog label input{display:block;width:100%;margin-top:4px;font-weight:400}
 #autherror{padding:8px 0;min-height:36px}
-.x{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
-.x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media(hover:hover) and (pointer:fine){.x:hover{background:#f1ecef}}
+.close{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
+.close svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(hover:hover) and (pointer:fine){.close:hover{background:#f1ecef}}
 .link{display:block;width:100%;min-height:44px;color:var(--accent);text-decoration:underline}
 .hero{position:relative;overflow:hidden}
 .tabs svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
