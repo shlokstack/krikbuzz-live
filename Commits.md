@@ -20,7 +20,8 @@ What each commit added and who authored it.
 | 12 | `86347f4` | shlokstack | Add the deploy settings | Render service settings; secrets are entered on the host, not stored here | `render.yaml` |
 | 13 | `136ea3e` | shlokstack | Run the app in Singapore | Hosting region close to users in India and next to the database | `render.yaml` |
 | 14 | `1566524` | shlokstack | Document the tech stack and the live app | Live link, services and libraries used, results of the checks on the live app | `README.md` |
-| 15 | filled in next commit | shlokstack | Add a desktop layout and animations | Three columns on desktop, two on tablet, bottom tab bar on phones, motion for score changes, new balls, boundaries and wickets | `public/`, `README.md` |
+| 15 | `711e09b` | shlokstack | Add a desktop layout and animations | Three columns on desktop, two on tablet, bottom tab bar on phones, motion for score changes, new balls, boundaries and wickets | `public/`, `README.md` |
+| 16 | filled in next commit | shlokstack | Add a close button to the login box | A cross at the top right closes the box and keeps the match on screen | `public/` |
 
 ## Still to commit
 

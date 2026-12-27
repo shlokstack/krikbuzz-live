@@ -394,6 +394,7 @@ function signOut() {
 $('account').addEventListener('click', () => (session ? signOut() : openAuth()));
 $('authswitch').addEventListener('click', () => setAuthMode(!creating));
 $('authclose').addEventListener('click', () => $('auth').close());
+$('authx').addEventListener('click', () => $('auth').close());
 $('authform').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('authsubmit').disabled = true;
