@@ -139,3 +139,55 @@ test('bad input is refused, not crashed on', async () => {
   assert.equal((await call('/api/matches/demo/predictions', { token: fan, body: { bucket: 'lots' } })).status, 400);
   assert.equal((await call('/api/push/subscribe', { token: fan, body: { endpoint: 'https://internal.example/x', keys: {} } })).status, 400);
 });
+
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// A second server with a very short pause (600 ms), so the test does not wait 15 minutes.
+async function quietServer(minutes) {
+  const other = await createApp(loadConfig({ DATA_DIR: '', BALL_MS: '100', IDLE_PAUSE_MINUTES: minutes }));
+  await new Promise((done) => other.server.listen(0, done));
+  const url = `http://127.0.0.1:${other.server.address().port}`;
+  other.startSimulator();
+  return { other, url, seq: () => other.engine.getState().lastSeq };
+}
+
+test('the match pauses with no visitors and resumes when someone returns', async () => {
+  const { other, url, seq } = await quietServer('0.01');
+  try {
+    await sleep(1500);
+    const paused = seq();
+    await fetch(`${url}/api/health`);
+    await sleep(500);
+    assert.equal(seq(), paused, 'the health check must not wake the match');
+
+    await fetch(`${url}/api/matches`);
+    await sleep(400);
+    assert.ok(seq() > paused, 'an API call wakes it');
+
+    const ws = new WebSocket(`${url.replace('http', 'ws')}/ws?matchId=demo`);
+    await new Promise((done) => ws.on('open', done));
+    await sleep(1500);
+    const watched = seq();
+    await sleep(500);
+    assert.ok(seq() > watched, 'it never pauses while someone is connected');
+    ws.close();
+    await sleep(1500);
+    const left = seq();
+    await sleep(500);
+    assert.equal(seq(), left, 'it pauses again after they leave');
+  } finally {
+    await other.close();
+  }
+});
+
+test('setting the pause to 0 keeps the match bowling', async () => {
+  const { other, seq } = await quietServer('0');
+  try {
+    await sleep(1200);
+    const early = seq();
+    await sleep(600);
+    assert.ok(seq() > early);
+  } finally {
+    await other.close();
+  }
+});

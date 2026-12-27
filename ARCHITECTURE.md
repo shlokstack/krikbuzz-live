@@ -74,6 +74,7 @@ sequenceDiagram
 - Balls are bowled strictly one after another, so `seq` has no gaps or repeats.
 - AI and push run **after** the ball is out, so a slow provider cannot delay the feed.
 - The default is one ball every 2.5 seconds (`BALL_MS`). The match loops forever, and the last 20 matches are kept.
+- After 15 minutes with no connected fan and no API call, bowling pauses so the free database can sleep. It resumes from the same ball. `IDLE_PAUSE_MINUTES=0` turns this off, and it is always off with Redis.
 
 ## Reconnecting
 
@@ -130,6 +131,7 @@ A push to `main` redeploys on Render (`render.yaml`, Singapore). The database is
 | Reused AI lines | fits 100 requests a day per model | commentary repeats and is less specific |
 | Ask: model picks the question, code answers | no invented numbers | only a fixed set of questions |
 | Rate limits kept in memory | no extra service | not shared between instances |
+| Pausing the match when nobody is there | the free database has monthly running limits | no wicket alerts while paused |
 | Free hosting and an uptime monitor | no cost | limited capacity, and depends on the monitor to stay awake |
 
 ## Scaling and limits

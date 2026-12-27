@@ -32,7 +32,12 @@ What each commit added and who authored it, followed by the problems we hit and 
 | 24 | `92c926d` | shlokstack | Keep the ball speed within the rule | Docs say 2.7 seconds a ball, and why it must stay under 3 | `README.md`, `Commits.md` |
 | 25 | `f5d1c2c` | shlokstack | Add the architecture document | How the parts fit, the path of a ball, reconnect, data, AI and scaling | `ARCHITECTURE.md`, `README.md` |
 | 26 | `8526031` | shlokstack | Label the saved score when offline | The header says Offline, last saved score, and returns to Live | `public/`, `Commits.md` |
-| 27 | this commit | shlokstack | Complete the submission documents | Test logins, feature status, AI usage log and trade-offs | `README.md`, `ARCHITECTURE.md` |
+| 27 | `9d1d7de` | shlokstack | Complete the submission documents | Test logins, feature status, AI usage log and trade-offs | `README.md`, `ARCHITECTURE.md` |
+| 28 | `6478e32` | shlokstack | Clarify contributions in the README | Edited on GitHub | `README.md` |
+| 29 | `23af71f` | shlokstack | Add LinkedIn and GitHub links | Edited on GitHub | `README.md` |
+| 30 | `e4f4fb6` | shlokstack | Update README | Edited on GitHub | `README.md` |
+| 31 | `cdc59f4` | shlokstack | Update README | Edited on GitHub | `README.md` |
+| 32 | this commit | shlokstack | Pause the match when nobody is there | Spares the free database; resumes on a visit; IDLE_PAUSE_MINUTES=0 turns it off | `server/`, `test/`, `render.yaml`, docs |
 
 ## Problems and how we fixed them
 

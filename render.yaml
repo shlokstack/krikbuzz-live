@@ -20,3 +20,6 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      # Minutes without visitors before the match pauses. Set to 0 to bowl all the time.
+      - key: IDLE_PAUSE_MINUTES
+        value: 15

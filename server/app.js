@@ -36,6 +36,12 @@ export async function createApp(config, { llm = createLlm(config) } = {}) {
     next();
   });
   app.use(express.json({ limit: '10kb' }));
+  // Remember when someone last used the app. The uptime monitor's health check does not count.
+  let lastUsed = Date.now();
+  app.use('/api', (req, res, next) => {
+    if (!/^\/health\/?$/i.test(req.path)) lastUsed = Date.now();
+    next();
+  });
   app.use('/api', createRoutes({ db, llm, engine, getHub, push, secret, isLeader }));
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
   app.use((err, req, res, next) => {
@@ -54,7 +60,14 @@ export async function createApp(config, { llm = createLlm(config) } = {}) {
   return {
     server, engine, db,
     startSimulator() {
-      if (isLeader) timer = setInterval(() => engine.bowl().catch(() => {}), config.ballMs);
+      if (!isLeader) return;
+      // With Redis, fans may be on another instance that this one cannot see, so never pause.
+      const pauseMs = config.redisUrl ? 0 : config.idlePauseMinutes * 60_000;
+      timer = setInterval(() => {
+        if (hub.watchers() > 0) lastUsed = Date.now();
+        if (pauseMs > 0 && Date.now() - lastUsed > pauseMs) return;
+        engine.bowl().catch(() => {});
+      }, config.ballMs);
     },
     async close() {
       clearInterval(timer);

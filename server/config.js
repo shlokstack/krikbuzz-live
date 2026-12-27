@@ -10,6 +10,8 @@ export function loadConfig(env = process.env) {
     adminPassword: env.ADMIN_PASSWORD || '',
     ballMs: Number(env.BALL_MS || 2500),
     runSimulator: env.RUN_SIMULATOR !== 'false',
+    // Stop bowling after this many minutes with no visitors, to spare the free database. 0 turns it off.
+    idlePauseMinutes: Number(env.IDLE_PAUSE_MINUTES ?? 15),
     groqKey: env.GROQ_API_KEY || '',
     geminiKey: env.GEMINI_API_KEY || '',
     llmModel: env.LLM_MODEL || '',
