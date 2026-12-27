@@ -28,7 +28,8 @@ What each commit added and who authored it, followed by the problems we hit and 
 | 20 | `c1fd2ef` | shlokstack | Document the API keys and the uptime monitor | Which keys are used and where they are set, and how the free server is kept awake | `README.md` |
 | 21 | `a2af0c1` | shlokstack | Log the problems and their fixes | Every commit so far, and what went wrong along the way | `Commits.md` |
 | 22 | `b60cb64` | shlokstack | Add the logo and a green live dot | A ball with a stitched seam on the app icons, browser tab and header | `public/`, `scripts/make-icons.py` |
-| 23 | filled in next commit | shlokstack | Shorten the README | Phone, tablet and desktop layouts first, then features, setup, API and checks | `README.md` |
+| 23 | `94c2191` | shlokstack | Shorten the README | Phone, tablet and desktop layouts first, then features, setup, API and checks | `README.md` |
+| 24 | filled in next commit | shlokstack | Keep the ball speed within the rule | Docs say 2.7 seconds a ball, and why it must stay under 3 | `README.md`, `Commits.md` |
 
 ## Problems and how we fixed them
 
@@ -47,7 +48,7 @@ What each commit added and who authored it, followed by the problems we hit and 
 | A Gemini key was ignored while a Groq key was set | only one provider was used | Gemini now backs up Groq | `11542cd` |
 | The free server slept when nobody visited | Render stops idle free services | UptimeRobot calls `/api/health` every 5 minutes | monitor setting |
 | The uptime monitor watched the wrong address | it pointed at UptimeRobot's own dashboard | changed it to the app's health address | monitor setting |
-| Balls came too fast to follow | the default is one ball every 2.5 seconds | set `BALL_MS` to `6000` under **Environment** on Render | Render setting |
+| Slowing the balls broke a requirement | `BALL_MS` was set to `6000`, but a ball is needed at least every 3 seconds | set it to `2700` | Render setting |
 
 One message is still seen and needs no fix: `could not bowl: duplicate key` appears for a few seconds during a deploy, while the old and new versions both run.
 
