@@ -147,4 +147,5 @@ simulator -> engine -> database (saved first) -> hub -> every fan
 [Architecture](ARCHITECTURE.md) · [Commit log and problems we fixed](Commits.md) · [MIT license](LICENSE)
 
 LinkedIn: https://www.linkedin.com/in/shlokshahh/
+
 GitHub: https://github.com/shlokstack
