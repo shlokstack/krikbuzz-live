@@ -67,8 +67,8 @@ Touch and motion follow the device: a four, six or wicket takes over the scorebo
 | Stage | What the AI did | What I did |
 | --- | --- | --- |
 | Design | proposed layouts and colour options, using design skills | chose the design, colours and logo |
-| Code | wrote the server, web app and tests | set the build order and asked for changes |
-| Testing | ran unit, contract, load and offline checks | tried the live app, including voice and wicket alerts |
+| Code | helped in bug resolution and code changes | Wrote code and pushed things in the repo also maintaining Commits.md |
+| Testing | recommended what tests to run and what to check  | ran unit, contract, load and offline checks, tried the live app, including voice and wicket alerts |
 | Fixing | found causes and wrote fixes ([listed here](Commits.md)) | reported problems with screenshots and logs |
 | Deployment | wrote `render.yaml` and the setup steps | created the accounts and set the secrets |
 
