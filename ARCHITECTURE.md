@@ -119,6 +119,19 @@ A login returns a signed token valid for 7 days. The user and role are read from
 
 A push to `main` redeploys on Render (`render.yaml`, Singapore). The database is on Neon. An UptimeRobot monitor calls `/api/health` every 5 minutes so the free server does not sleep. Secrets are set in Render, never in the repository.
 
+## Trade-offs
+
+| Choice | Why | What it costs |
+| --- | --- | --- |
+| One process for web, API, hub and simulator | simple to deploy on one free server | one point of failure |
+| Plain WebSockets (`ws`), not Socket.IO | the contract asks for `/ws`; replay by `seq` is a few lines | we wrote the heartbeat and reconnect ourselves |
+| No front-end framework | nothing to build, small to load on a phone | screen updates are written by hand |
+| PostgreSQL, with PGlite locally | the database enforces one pick per over; no local setup | a hosted database is a network hop away |
+| Reused AI lines | fits 100 requests a day per model | commentary repeats and is less specific |
+| Ask: model picks the question, code answers | no invented numbers | only a fixed set of questions |
+| Rate limits kept in memory | no extra service | not shared between instances |
+| Free hosting and an uptime monitor | no cost | limited capacity, and depends on the monitor to stay awake |
+
 ## Scaling and limits
 
 With `REDIS_URL` set, every message goes through Redis, so fans on any instance receive it. Run the simulator on exactly one instance (`RUN_SIMULATOR=true`); the others ask it to bowl.

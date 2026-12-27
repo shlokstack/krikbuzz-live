@@ -31,7 +31,8 @@ What each commit added and who authored it, followed by the problems we hit and 
 | 23 | `94c2191` | shlokstack | Shorten the README | Phone, tablet and desktop layouts first, then features, setup, API and checks | `README.md` |
 | 24 | `92c926d` | shlokstack | Keep the ball speed within the rule | Docs say 2.7 seconds a ball, and why it must stay under 3 | `README.md`, `Commits.md` |
 | 25 | `f5d1c2c` | shlokstack | Add the architecture document | How the parts fit, the path of a ball, reconnect, data, AI and scaling | `ARCHITECTURE.md`, `README.md` |
-| 26 | filled in next commit | shlokstack | Label the saved score when offline | The header says Offline, last saved score, and returns to Live | `public/`, `Commits.md` |
+| 26 | `8526031` | shlokstack | Label the saved score when offline | The header says Offline, last saved score, and returns to Live | `public/`, `Commits.md` |
+| 27 | this commit | shlokstack | Complete the submission documents | Test logins, feature status, AI usage log and trade-offs | `README.md`, `ARCHITECTURE.md` |
 
 ## Problems and how we fixed them
 

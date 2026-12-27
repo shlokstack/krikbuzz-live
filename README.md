@@ -6,6 +6,29 @@
 
 A real-time cricket match centre: live score, ball-by-ball AI commentary, over predictions with a leaderboard, moderated fan chat and "Ask the match". A simulated match is always running.
 
+## Test logins
+
+**Fan:** press **Log in**, then sign up with any email and a password of 8 or more characters. No email is sent, so you are in at once.
+
+**Admin:** there is one admin account, set by `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Its password is a secret, so it is not in this repository. Running locally, set both in `.env` to make your own.
+
+## Feature status
+
+| Requirement | Status |
+| --- | --- |
+| M1 Auth and roles | done, roles checked on the server |
+| M2 Live feed and scorecard | done |
+| M3 Realtime and replay | done, checked with 50 fans on the live link |
+| M4 Predictions and leaderboard | done |
+| M5 Fan chat, rate limit, moderation | done |
+| M6 AI commentary and Ask | done; AI lines are saved and reused to stay in free limits, with a template until one exists |
+| M7 Product quality | done; keyboard basics built, not tested with a screen reader |
+| G1 Redis across 2 instances | built, not tested with two instances |
+| G2 Innings summary | done |
+| Bonus: wicket push alerts | working on the live app |
+| Bonus: offline scorecard (PWA) | working on the live app |
+| Bonus: voice Ask | working on the live app, in browsers with speech recognition |
+
 ## Designed separately for phone, tablet and desktop
 
 Not one page stretched to fit. Each screen size has its own layout:
@@ -37,10 +60,25 @@ Touch and motion follow the device: a four, six or wicket takes over the scorebo
 | Web client | plain HTML, CSS and JavaScript, no build step; service worker |
 | Hosting | Render (Singapore), UptimeRobot |
 
+## AI usage log
+
+**Building it.** Written with Claude Code (Anthropic) over the contest window.
+
+| Stage | What the AI did | What I did |
+| --- | --- | --- |
+| Design | proposed layouts and colour options, using design skills | chose the design, colours and logo |
+| Code | wrote the server, web app and tests | set the build order and asked for changes |
+| Testing | ran unit, contract, load and offline checks | tried the live app, including voice and wicket alerts |
+| Fixing | found causes and wrote fixes ([listed here](Commits.md)) | reported problems with screenshots and logs |
+| Deployment | wrote `render.yaml` and the setup steps | created the accounts and set the secrets |
+
+**Inside the app.** Groq, with Google Gemini as backup, writes commentary and summaries, classifies Ask questions and moderates chat. How each is kept to the facts is in [How it works](#how-it-works).
+
 ## Run it
 
 ```
 npm install
+cp .env.example .env   # optional
 npm start      # http://localhost:3000
 npm test
 ```
