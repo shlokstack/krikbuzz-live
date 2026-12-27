@@ -108,4 +108,4 @@ simulator -> engine -> database (saved first) -> hub -> every fan
 | AI commentary | 23 of 24 new balls had AI-written lines |
 | Offline reload, in Chrome | the last score still shows |
 
-[Commit log and problems we fixed](Commits.md) · [MIT license](LICENSE)
+[Architecture](ARCHITECTURE.md) · [Commit log and problems we fixed](Commits.md) · [MIT license](LICENSE)

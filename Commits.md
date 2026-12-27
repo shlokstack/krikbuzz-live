@@ -29,7 +29,8 @@ What each commit added and who authored it, followed by the problems we hit and 
 | 21 | `a2af0c1` | shlokstack | Log the problems and their fixes | Every commit so far, and what went wrong along the way | `Commits.md` |
 | 22 | `b60cb64` | shlokstack | Add the logo and a green live dot | A ball with a stitched seam on the app icons, browser tab and header | `public/`, `scripts/make-icons.py` |
 | 23 | `94c2191` | shlokstack | Shorten the README | Phone, tablet and desktop layouts first, then features, setup, API and checks | `README.md` |
-| 24 | filled in next commit | shlokstack | Keep the ball speed within the rule | Docs say 2.7 seconds a ball, and why it must stay under 3 | `README.md`, `Commits.md` |
+| 24 | `92c926d` | shlokstack | Keep the ball speed within the rule | Docs say 2.7 seconds a ball, and why it must stay under 3 | `README.md`, `Commits.md` |
+| 25 | filled in next commit | shlokstack | Add the architecture document | How the parts fit, the path of a ball, reconnect, data, AI and scaling | `ARCHITECTURE.md`, `README.md` |
 
 ## Problems and how we fixed them
 
