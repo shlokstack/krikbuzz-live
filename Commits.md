@@ -22,7 +22,8 @@ What each commit added and who authored it.
 | 14 | `1566524` | shlokstack | Document the tech stack and the live app | Live link, services and libraries used, results of the checks on the live app | `README.md` |
 | 15 | `711e09b` | shlokstack | Add a desktop layout and animations | Three columns on desktop, two on tablet, bottom tab bar on phones, motion for score changes, new balls, boundaries and wickets | `public/`, `README.md` |
 | 16 | `2e244d2` | shlokstack | Add a close button to the login box | A cross at the top right closes the box and keeps the match on screen | `public/` |
-| 17 | filled in next commit | shlokstack | Keep six balls in place | The close button shared a style name with the six chip, which moved every six to the corner | `public/` |
+| 17 | `29d80ed` | shlokstack | Keep six balls in place | The close button shared a style name with the six chip, which moved every six to the corner | `public/` |
+| 18 | filled in next commit | shlokstack | Add touch and motion effects | Longer boundary flash, sliding tab highlight, loading placeholders, progress buttons, alert switch, account menu with hold to log out, ball search, saved hearts | `public/`, `README.md` |
 
 ## Still to commit
 

@@ -1,6 +1,6 @@
 // Offline scorecard (bonus): try the network first, and keep the last good copy for when there is none.
-const CACHE = 'krikbuzz-v1';
-const SHELL = ['/', '/styles.css', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/api/matches/demo'];
+const CACHE = 'krikbuzz-v2';
+const SHELL = ['/', '/styles.css', '/app.js', '/fx.js', '/manifest.webmanifest', '/icon-192.png', '/api/matches/demo'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

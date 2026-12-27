@@ -1,4 +1,5 @@
 // The web client. No framework: fetch the match once, then keep it current over a WebSocket.
+import { magnetic, pill, holdButton, busy, tilt, skeleton, handoff } from '/fx.js';
 const $ = (id) => document.getElementById(id);
 const M = '/api/matches/demo';
 // All text from people or AI goes through this before being put in the page.
@@ -88,23 +89,68 @@ function celebrate(b) {
   el.textContent = word;
   el.className = `flash ${kind}`;
   const from = still.matches ? 'none' : 'translateX(-32px)';
+  el.getAnimations().forEach((a) => a.cancel());
   el.animate([
     { opacity: 0, transform: from },
-    { opacity: 1, transform: 'none', offset: 0.18 },
-    { opacity: 1, transform: 'none', offset: 0.8 },
+    { opacity: 1, transform: 'none', offset: 0.1 },
+    { opacity: 1, transform: 'none', offset: 0.88 },
     { opacity: 0, transform: 'none' },
-  ], { duration: 1200, easing: 'cubic-bezier(.23,1,.32,1)' });
+  ], { duration: 2300, easing: 'linear' });
 }
 
+const hearts = new Set(JSON.parse(localStorage.getItem('hearts') || '[]'));
+const heartShape = 'M12 20.5C5 15.8 3 12.4 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2c0 3.2-2 6.6-9 11.3z';
+const heart = (seq) => `<button type="button" class="heart" data-heart="${seq}" aria-pressed="${hearts.has(seq)}" aria-label="Save this moment">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><g clip-path="url(#heartclip)"><g class="level"><path class="wave" d="M-24 2q6-2.500 12 0t12 0t12 0t12 0V30H-24z"/></g></g><path class="edge" d="${heartShape}"/></svg></button>`;
+
 function ballItem(b, fresh) {
-  return `<li data-seq="${b.seq}" class="${fresh ? 'new' : ''} ${fresh && (b.wicket || b.runs >= 4) ? 'big' : ''}"><b>${b.over - 1}.${b.ball}</b>${chip(symbol(b))}<p>${esc(b.commentary || `${b.batter} facing ${b.bowler}`)}</p></li>`;
+  const words = [b.batter, b.bowler, b.wicket && 'wicket out', b.runs === 4 && 'four boundary', b.runs === 6 && 'six boundary'].filter(Boolean).join(' ');
+  return `<li data-seq="${b.seq}" data-words="${esc(words.toLowerCase())}" class="${fresh ? 'new' : ''} ${fresh && (b.wicket || b.runs >= 4) ? 'big' : ''}"><b>${b.over - 1}.${b.ball}</b>${chip(symbol(b))}<p>${esc(b.commentary || `${b.batter} facing ${b.bowler}`)}</p>${b.runs >= 4 ? heart(b.seq) : ''}</li>`;
 }
 
 function renderFeed() {
   $('feed').innerHTML = feed.length
     ? feed.map((x) => (x.note ? `<li class="note">${esc(x.note)}</li>` : ballItem(x))).join('')
     : '<li class="note">No balls yet.</li>';
+  filterFeed();
 }
+
+$('feed').addEventListener('click', (e) => {
+  const button = e.target.closest('.heart');
+  if (!button) return;
+  const seq = Number(button.dataset.heart);
+  if (!hearts.delete(seq)) hearts.add(seq);
+  button.setAttribute('aria-pressed', String(hearts.has(seq)));
+  localStorage.setItem('hearts', JSON.stringify([...hearts].slice(-200)));
+});
+
+// ---------- search the recent balls ----------
+function filterFeed() {
+  const query = $('findtext').value.trim().toLowerCase();
+  let found = 0;
+  for (const li of $('feed').children) {
+    const hit = !query || (li.dataset.seq && `${li.dataset.words} ${li.querySelector('p').textContent.toLowerCase()}`.includes(query));
+    li.hidden = !hit;
+    if (hit) found += 1;
+  }
+  $('findmsg').hidden = !query || found > 0;
+}
+function openFind(open) {
+  $('find').classList.toggle('open', open);
+  $('findbtn').setAttribute('aria-expanded', String(open));
+  $('findbtn').setAttribute('aria-label', open ? 'Close search' : 'Search recent balls');
+  if (open) return $('findtext').focus();
+  $('findtext').value = '';
+  filterFeed();
+}
+$('findbtn').addEventListener('click', () => openFind(!$('find').classList.contains('open')));
+$('findtext').addEventListener('input', filterFeed);
+$('findtext').addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  e.preventDefault();
+  openFind(false);
+  $('findbtn').focus();
+});
 
 function renderCard() {
   const rows = (inn) => Object.entries(inn.batters).map(([name, s]) =>
@@ -122,15 +168,17 @@ function renderCard() {
 async function loadMatch() {
   match = await api(M);
   // Set the starting point once. Later, only balls from the socket may move it, or a reconnect would skip some.
-  if (!loaded) {
+  const first = !loaded;
+  if (first) {
     feed = match.recent.slice().reverse();
     lastSeq = match.lastSeq;
     loaded = true;
+    renderFeed();
   }
   renderBoard();
-  renderFeed();
   renderCard();
   renderCall();
+  if (first) handoff($('board'), $('feed'), $('card'));
 }
 
 // Many balls can arrive at once (a replay), so refresh the totals at most once per moment.
@@ -159,6 +207,8 @@ function connect() {
       feed = feed.slice(0, 60);
       $('feed').querySelector('.note:only-child')?.remove();
       $('feed').insertAdjacentHTML('afterbegin', ballItem(msg, true));
+      while ($('feed').children.length > 60) $('feed').lastElementChild.remove();
+      filterFeed();
       if (msg.wicket || msg.runs >= 4) $('announce').textContent = `${symbol(msg) === 'W' ? 'Wicket' : msg.runs}. ${msg.score.team} ${msg.score.runs} for ${msg.score.wickets}.`;
       refresh();
     } else if (msg.type === 'commentary') {
@@ -167,6 +217,7 @@ function connect() {
       const p = $('feed').querySelector(`[data-seq="${msg.seq}"] p`);
       if (p) {
         p.textContent = msg.text;
+        filterFeed();
         if (!still.matches) p.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 });
       }
     } else if (msg.type === 'chat') addMessage(msg, true);
@@ -214,11 +265,14 @@ async function loadPicks() {
 
 async function loadRanks() {
   if ($('ranks').hidden) return;
+  const first = !$('board-list').children.length;
+  if (first) $('board-list').innerHTML = `<li>${skeleton(70, 55, 62)}</li>`;
   try {
     const { leaderboard } = await api(`${M}/leaderboard`);
     $('board-list').innerHTML = leaderboard.length
       ? leaderboard.map((r) => `<li class="${r.userId === session?.user.id ? 'me' : ''}"><span>${r.rank}. ${esc(r.name)}</span><span>${r.points} points</span></li>`).join('')
       : '<li>No predictions yet. Call the next over to get on the board.</li>';
+    if (first) handoff($('board-list'));
   } catch (e) {
     $('board-list').innerHTML = `<li>${esc(e.message)}</li>`;
   }
@@ -230,7 +284,7 @@ $('buckets').addEventListener('click', async (e) => {
   if (!session) return openAuth();
   const { innings, over } = match.openOver;
   try {
-    await api(`${M}/predictions`, { innings, over, bucket: button.dataset.b });
+    await busy(button, () => api(`${M}/predictions`, { innings, over, bucket: button.dataset.b }));
     await loadPicks();
   } catch (err) {
     $('callmsg').textContent = err.message;
@@ -272,7 +326,9 @@ $('chatform').addEventListener('submit', async (e) => {
   if (!session) return openAuth();
   $('chatmsg').textContent = '';
   try {
-    const { message } = await api(`${M}/chat`, { text });
+    const sent = await busy(e.submitter ?? e.target.querySelector('.btn'), () => api(`${M}/chat`, { text }));
+    if (!sent) return;
+    const { message } = sent;
     $('chattext').value = '';
     addMessage(message, true);
   } catch (err) {
@@ -282,13 +338,16 @@ $('chatform').addEventListener('submit', async (e) => {
 
 async function ask(question) {
   if (!session) return openAuth();
+  if ($('asksend').disabled) return; // one question at a time
   bubble($('answers'), '', question, true);
-  const waiting = bubble($('answers'), '', 'Checking the match…');
+  const waiting = bubble($('answers'), '', '');
+  waiting.innerHTML = `<span class="sr">Checking the match…</span>${skeleton(100, 85, 55)}`;
   try {
-    waiting.textContent = (await api(`${M}/ask`, { question })).answer;
+    await busy($('asksend'), async () => { waiting.textContent = (await api(`${M}/ask`, { question })).answer; });
   } catch (e) {
     waiting.textContent = e.message;
   }
+  handoff(waiting);
   $('answers').scrollTop = $('answers').scrollHeight;
   return waiting.textContent;
 }
@@ -296,7 +355,7 @@ async function ask(question) {
 $('askform').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = $('asktext').value.trim();
-  if (!q) return;
+  if (!q || $('asksend').disabled) return;
   if (session) $('asktext').value = '';
   ask(q);
 });
@@ -331,6 +390,7 @@ const PINNED = { phone: [], mid: ['t-live'], wide: ['t-live', 't-card'] };
 let layout = 'phone';
 let selected = tabs[0];
 let chosen = tabs[0]; // what the person picked, remembered across layout changes
+const glide = pill(document.querySelector('.tabs'));
 
 function show(tab, animate) {
   const pinned = PINNED[layout];
@@ -346,6 +406,7 @@ function show(tab, animate) {
     p.setAttribute('role', fixed ? 'region' : 'tabpanel');
     p.classList.toggle('enter', Boolean(animate) && on);
   }
+  glide();
   if (selected.id === 't-ranks') { loadRanks(); loadPicks(); }
   if (selected.id === 't-chat') $('messages').scrollTop = $('messages').scrollHeight;
 }
@@ -382,7 +443,13 @@ function setAuthMode(signup) {
 }
 const openAuth = () => $('auth').showModal();
 function renderAccount() {
-  $('account').textContent = session ? 'Log out' : 'Log in';
+  const button = $('account');
+  button.textContent = session ? session.user.name.split(' ')[0] : 'Log in';
+  button.classList.toggle('menu', Boolean(session));
+  if (session) button.setAttribute('popovertarget', 'menu');
+  else button.removeAttribute('popovertarget');
+  $('who').textContent = session ? `Signed in as ${session.user.name}` : '';
+  if (!session && $('menu').matches(':popover-open')) $('menu').hidePopover();
   $('simulate').hidden = session?.user.role !== 'admin';
 }
 function signOut() {
@@ -391,15 +458,29 @@ function signOut() {
   renderAccount();
   loadPicks();
 }
-$('account').addEventListener('click', () => (session ? signOut() : openAuth()));
+$('account').addEventListener('click', () => session || openAuth());
+// The menu opens from the account button, wherever that button is.
+$('menu').addEventListener('beforetoggle', (e) => {
+  if (e.newState !== 'open') return;
+  const box = $('account').getBoundingClientRect();
+  $('menu').style.top = `${box.bottom + 2}px`;
+  $('menu').style.right = `${Math.max(8, document.documentElement.clientWidth - box.right)}px`;
+});
+$('mypicks').addEventListener('click', () => {
+  $('menu').hidePopover();
+  show((chosen = $('t-ranks')), true);
+});
+holdButton($('logout'), 900, signOut);
 $('authswitch').addEventListener('click', () => setAuthMode(!creating));
 $('authclose').addEventListener('click', () => $('auth').close());
 $('authx').addEventListener('click', () => $('auth').close());
 $('authform').addEventListener('submit', async (e) => {
   e.preventDefault();
-  $('authsubmit').disabled = true;
+  if ($('authsubmit').disabled) return;
+  $('autherror').textContent = '';
   try {
-    session = await api(`/api/auth/${creating ? 'signup' : 'login'}`, Object.fromEntries(new FormData(e.target)));
+    const fields = Object.fromEntries(new FormData(e.target));
+    session = await busy($('authsubmit'), () => api(`/api/auth/${creating ? 'signup' : 'login'}`, fields));
     localStorage.setItem('session', JSON.stringify(session));
     e.target.reset();
     $('auth').close();
@@ -408,18 +489,26 @@ $('authform').addEventListener('submit', async (e) => {
     await loadChat();
   } catch (err) {
     $('autherror').textContent = err.message;
-  } finally {
-    $('authsubmit').disabled = false;
   }
 });
 
 $('simulate').addEventListener('click', () => api(`${M}/simulate`, {}).catch((e) => ($('callmsg').textContent = e.message)));
 
 // ---------- wicket alerts (bonus) ----------
+const canPush = 'serviceWorker' in navigator && 'PushManager' in window;
+const alertsOn = (on) => $('alerts').setAttribute('aria-checked', String(on));
+if (canPush) navigator.serviceWorker.ready.then((r) => r.pushManager.getSubscription()).then((s) => alertsOn(Boolean(s))).catch(() => {});
+
 $('alerts').addEventListener('click', async () => {
   const say = (t) => ($('alertmsg').textContent = t);
   if (!session) return openAuth();
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return say('This browser can’t show alerts. On iPhone, add the app to your home screen first.');
+  if (!canPush) return say('This browser can’t show alerts. On iPhone, add the app to your home screen first.');
+  if ($('alerts').getAttribute('aria-checked') === 'true') {
+    const current = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    await current?.unsubscribe();
+    alertsOn(false);
+    return say('Wicket alerts are off for this device.');
+  }
   try {
     if ((await Notification.requestPermission()) !== 'granted') return say('Alerts are blocked. Allow notifications in your browser settings.');
     const registration = await navigator.serviceWorker.ready;
@@ -427,6 +516,7 @@ $('alerts').addEventListener('click', async () => {
     const bytes = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
     const sub = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
     await api('/api/push/subscribe', sub.toJSON());
+    alertsOn(true);
     say('Wicket alerts are on for this device.');
   } catch (e) {
     say(`Could not turn alerts on: ${e.message}`);
@@ -434,6 +524,9 @@ $('alerts').addEventListener('click', async () => {
 });
 
 // ---------- start ----------
+magnetic('.btn, #account');
+tilt(document.querySelector('.hero'), $('board'));
+
 async function start() {
   renderAccount();
   try {

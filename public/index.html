@@ -20,7 +20,7 @@
   </header>
 
   <section class="hero" aria-label="Scoreboard">
-    <div id="board"><p class="soft">Loading the match…</p></div>
+    <div id="board"><p class="sr">Loading the match…</p><span class="skel" aria-hidden="true"><i style="width:35%"></i><i style="width:55%"></i><i style="width:70%"></i><i style="width:45%"></i></span></div>
     <p id="flash" class="flash" aria-hidden="true"></p>
   </section>
 
@@ -34,7 +34,13 @@
 
   <main>
     <div id="live" role="tabpanel" aria-labelledby="t-live">
-      <div id="thisover" class="thisover"></div>
+      <div class="liverow">
+        <div id="thisover" class="thisover"></div>
+        <div id="find" class="find">
+          <input id="findtext" type="search" placeholder="Search recent balls" aria-label="Search recent balls" autocomplete="off">
+          <button type="button" id="findbtn" aria-label="Search recent balls" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"/></svg></button>
+        </div>
+      </div>
       <div class="call">
         <div class="row"><h2 id="calltitle">Call the next over</h2><small>Right range 10, next range 3</small></div>
         <div id="buckets" class="buckets" role="group" aria-labelledby="calltitle">
@@ -45,14 +51,15 @@
         <p id="callmsg" role="status"></p>
       </div>
       <p id="announce" class="sr" aria-live="polite"></p>
-      <ol id="feed" class="feed" aria-label="Ball by ball"></ol>
+      <p id="findmsg" class="pad dim" role="status" hidden>No recent ball matches that.</p>
+      <ol id="feed" class="feed" aria-label="Ball by ball"><li class="note"><span class="skel" aria-hidden="true"><i style="width:90%"></i><i style="width:60%"></i></span></li><li class="note"><span class="skel" aria-hidden="true"><i style="width:75%"></i><i style="width:45%"></i></span></li><li class="note"><span class="skel" aria-hidden="true"><i style="width:85%"></i><i style="width:50%"></i></span></li></ol>
       <button id="simulate" class="btn wide" type="button" hidden>Bowl next ball (admin)</button>
     </div>
 
-    <div id="card" role="tabpanel" aria-labelledby="t-card" hidden></div>
+    <div id="card" role="tabpanel" aria-labelledby="t-card" hidden><div class="pad"><span class="skel" aria-hidden="true"><i style="width:45%"></i><i style="width:100%"></i><i style="width:90%"></i><i style="width:95%"></i><i style="width:80%"></i><i style="width:100%"></i><i style="width:70%"></i></span></div></div>
 
     <div id="ranks" role="tabpanel" aria-labelledby="t-ranks" hidden>
-      <div class="pad"><button id="alerts" class="btn wide" type="button">Alert me on wickets</button><p id="alertmsg" role="status"></p></div>
+      <div class="pad"><button id="alerts" class="switchrow" type="button" role="switch" aria-checked="false"><span>Alert me on wickets</span><span class="sw" aria-hidden="true"><i></i></span></button><p id="alertmsg" role="status"></p></div>
       <div id="mine"></div>
       <h2 class="pad">Leaderboard</h2>
       <ol id="board-list" class="ranks"></ol>
@@ -76,10 +83,18 @@
         <label class="sr" for="asktext">Question</label>
         <input id="asktext" maxlength="300" placeholder="Ask about this match" autocomplete="off">
         <button id="mic" type="button" class="btn ghost" aria-label="Ask by voice" hidden>Speak</button>
-        <button class="btn">Ask</button>
+        <button class="btn" id="asksend">Ask</button>
       </form>
     </div>
   </main>
+
+  <div id="menu" popover>
+    <p id="who" class="dim"></p>
+    <button type="button" id="mypicks">My picks and rank</button>
+    <button type="button" id="logout" class="hold"><span>Hold to log out</span></button>
+  </div>
+
+  <svg class="defs" aria-hidden="true"><clipPath id="heartclip"><path d="M12 20.5C5 15.8 3 12.4 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2c0 3.2-2 6.6-9 11.3z"/></clipPath></svg>
 
   <dialog id="auth" aria-labelledby="authtitle">
     <form id="authform">

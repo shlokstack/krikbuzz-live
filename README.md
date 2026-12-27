@@ -66,6 +66,14 @@ A free Render service sleeps when idle. Point an uptime monitor at `/api/health`
 
 Motion marks what changed: the score ticks, the current over's bar grows, new balls slide in, and a four, six or wicket takes over the scoreboard for a moment. It is turned off or reduced for people who ask their device for less motion.
 
+Controls answer touch too:
+
+- the tab highlight glides to the chosen section, and main buttons lean toward the mouse
+- a button turns into a progress bar while its request runs, and grey lines stand in until content arrives
+- wicket alerts are a switch; the account menu grows from its button, and logging out needs a press and hold (a keyboard press works at once)
+- the search icon opens into a filter for recent balls, and the scoreboard tilts with a quick swipe
+- a heart on each four and six saves it on this device only
+
 ## API
 
 | Request | Who | Notes |
