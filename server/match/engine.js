@@ -2,7 +2,7 @@
 import { newGame, applyBall, scoreLine, current, openOver, oversText } from './score.js';
 import { nextBall } from './simulator.js';
 import { pointsFor } from './predict.js';
-import { commentate, templateLine } from '../ai/commentary.js';
+import { commentate, loadLines } from '../ai/commentary.js';
 import { summarise } from '../ai/summary.js';
 
 export const MATCH_ID = 'demo';
@@ -25,6 +25,7 @@ export async function createEngine({ db, llm, push, getHub, isLeader }) {
     for (const row of rows) applyBall(state, rowToBall(row));
   }
   await reload();
+  await loadLines(db);
 
   async function settleOver(ball) {
     const inn = current(state);
@@ -44,7 +45,7 @@ export async function createEngine({ db, llm, push, getHub, isLeader }) {
   // Runs after the ball has already reached everyone, so AI can never delay the feed.
   async function addCommentary(ball) {
     // Free AI plans are small, so only spend calls while someone is watching.
-    const text = getHub().watchers() > 0 ? await commentate(llm, ball) : templateLine(ball);
+    const text = await commentate(getHub().watchers() > 0 ? llm : null, ball);
     await db.query('UPDATE balls SET commentary=$3 WHERE match_id=$1 AND seq=$2', [MATCH_ID, ball.seq, text]);
     getHub().publish({ type: 'commentary', matchId: MATCH_ID, seq: ball.seq, text });
   }

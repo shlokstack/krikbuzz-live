@@ -6,7 +6,7 @@ import { pointsFor, bucketOf } from '../server/match/predict.js';
 import { askMatch, REFUSAL } from '../server/ai/ask.js';
 import { createRateLimiter, isAbusive } from '../server/ai/moderate.js';
 import { commentate, templateLine } from '../server/ai/commentary.js';
-import { onlyKnownNumbers } from '../server/ai/llm.js';
+import { createLlm, onlyKnownNumbers } from '../server/ai/llm.js';
 
 const noAi = async () => null;
 let seq = 0;
@@ -108,6 +108,32 @@ test('commentary with an invented number is thrown away', async () => {
   assert.equal(await commentate(async () => 'Rao brings up fifty!', b, new Map()), templateLine(b));
   assert.equal(await commentate(async () => 'Rao drives for 4, lovely.', b, new Map()), 'Rao drives for 4, lovely.');
   assert.equal(onlyKnownNumbers('12 runs', { runs: 1 }), false);
+});
+
+test('one AI line is reused with the next players, without another call', async () => {
+  const memo = new Map();
+  let calls = 0;
+  const model = async () => { calls += 1; return 'BATTER threads BOWLER through the gap!'; };
+  const b = { batter: 'Arnav Rao', bowler: 'Dev Patil', runs: 4, extra: null, wicket: null };
+  assert.equal(await commentate(model, b, memo), 'Arnav Rao threads Dev Patil through the gap!');
+  assert.equal(await commentate(model, { ...b, batter: 'Om Jain', bowler: 'Ravi Sen' }, memo), 'Om Jain threads Ravi Sen through the gap!');
+  assert.equal(calls, 1);
+});
+
+test('when one model is over its limit, the next one answers', async (t) => {
+  const tried = [];
+  t.mock.method(globalThis, 'fetch', async (url, { body }) => {
+    const { model } = JSON.parse(body);
+    tried.push(model);
+    return tried.length === 1
+      ? new Response('', { status: 429, headers: { 'retry-after': '3600' } })
+      : Response.json({ choices: [{ message: { content: 'ok' } }] });
+  });
+  const llm = createLlm({ groqKey: 'test-key' });
+  assert.equal(await llm('s', 'u'), 'ok');
+  assert.equal(await llm('s', 'u'), 'ok');
+  assert.equal(tried.length, 3); // the full model is not tried again
+  assert.equal(tried[2], tried[1]);
 });
 
 test('chat: 5 messages per 10 seconds, abuse blocked even without AI', async () => {

@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS summaries (
   PRIMARY KEY (match_id, game, innings));
 CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ai_lines (key TEXT NOT NULL, line TEXT NOT NULL, PRIMARY KEY (key, line));
 `;
 
 export async function openDb({ databaseUrl, dataDir }) {

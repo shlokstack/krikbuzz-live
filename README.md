@@ -15,7 +15,7 @@ Built with Node, Express, `ws` and Postgres. The web client is plain HTML, CSS a
 | Live updates | WebSockets (`ws`) | pushes each ball to every fan |
 | Database | PostgreSQL (`pg`), hosted on Neon | users, balls, predictions, chat, summaries, push subscriptions |
 | Local database | PGlite | Postgres inside Node, so local runs and tests need no setup |
-| AI | Groq, model `openai/gpt-oss-20b` | commentary, Ask the match, chat moderation, innings summary |
+| AI | Groq: `openai/gpt-oss-20b`, then `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` when a limit is reached | commentary, Ask the match, chat moderation, innings summary |
 | AI alternative | Google Gemini, model `gemini-3.5-flash-lite` | used when only a Gemini key is set |
 | Login | JSON Web Tokens (`jsonwebtoken`), scrypt password hashing | sign up, log in, fan and admin roles |
 | Push alerts | Web Push (`web-push`) | wicket notifications |
@@ -126,7 +126,7 @@ The over that has not started yet is open. The database refuses a pick once that
 ## Limits
 
 - Balls from the last 20 matches are kept.
-- Free AI plans have daily limits. When one is reached, the built-in fallbacks take over.
+- Groq's free plan allows 100 requests a day for each model. So commentary does not call the model on every ball: it writes up to four lines for each kind of delivery, keeps them in the database and reuses them with the players' names filled in. A model that is over its limit is skipped, and when all are, the built-in fallbacks take over.
 
 ## License
 

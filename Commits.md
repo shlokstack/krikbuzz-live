@@ -23,7 +23,8 @@ What each commit added and who authored it.
 | 15 | `711e09b` | shlokstack | Add a desktop layout and animations | Three columns on desktop, two on tablet, bottom tab bar on phones, motion for score changes, new balls, boundaries and wickets | `public/`, `README.md` |
 | 16 | `2e244d2` | shlokstack | Add a close button to the login box | A cross at the top right closes the box and keeps the match on screen | `public/` |
 | 17 | `29d80ed` | shlokstack | Keep six balls in place | The close button shared a style name with the six chip, which moved every six to the corner | `public/` |
-| 18 | filled in next commit | shlokstack | Add touch and motion effects | Longer boundary flash, sliding tab highlight, loading placeholders, progress buttons, alert switch, account menu with hold to log out, ball search, saved hearts | `public/`, `README.md` |
+| 18 | `4cd2427` | shlokstack | Add touch and motion effects | Longer boundary flash, sliding tab highlight, loading placeholders, progress buttons, alert switch, account menu with hold to log out, ball search, saved hearts | `public/`, `README.md` |
+| 19 | filled in next commit | shlokstack | Stay inside the free AI limits | AI lines are saved and reused with new names; another model or provider takes over when one is full | `server/`, `test/`, `README.md` |
 
 ## Still to commit
 
