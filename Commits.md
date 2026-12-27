@@ -1,6 +1,6 @@
 # Commit log
 
-What each commit added and who authored it.
+What each commit added and who authored it, followed by the problems we hit and how each was fixed.
 
 ## Committed
 
@@ -25,7 +25,29 @@ What each commit added and who authored it.
 | 17 | `29d80ed` | shlokstack | Keep six balls in place | The close button shared a style name with the six chip, which moved every six to the corner | `public/` |
 | 18 | `4cd2427` | shlokstack | Add touch and motion effects | Longer boundary flash, sliding tab highlight, loading placeholders, progress buttons, alert switch, account menu with hold to log out, ball search, saved hearts | `public/`, `README.md` |
 | 19 | `11542cd` | shlokstack | Stay inside the free AI limits | AI lines are saved and reused with new names; another model or provider takes over when one is full | `server/`, `test/`, `README.md` |
-| 20 | filled in next commit | shlokstack | Document the API keys and the uptime monitor | Which keys are used and where they are set, and how the free server is kept awake | `README.md` |
+| 20 | `c1fd2ef` | shlokstack | Document the API keys and the uptime monitor | Which keys are used and where they are set, and how the free server is kept awake | `README.md` |
+| 21 | filled in next commit | shlokstack | Log the problems and their fixes | Every commit so far, and what went wrong along the way | `Commits.md` |
+
+## Problems and how we fixed them
+
+| Problem | Cause | Fix | Where |
+| --- | --- | --- | --- |
+| Web push did not load | the library was imported the wrong way | changed the import | before commit 8 |
+| A reconnecting screen could skip missed balls | reloading the match moved the last ball number forward | the number is set only on first load; after that only the live feed moves it | before commit 10 |
+| An innings summary disappeared too quickly | the query did not keep the latest summaries across matches | the two newest summaries are always returned | before commit 9 |
+| First deploy failed: `password authentication failed` | the masked `********` password was copied by selecting the text | used Neon's **Copy connection string** button and updated `DATABASE_URL` | Render setting |
+| The region first suggested was far from users | the server should sit near India and the database | moved to Singapore | `136ea3e` |
+| Phone layout opened on Chat after the screen was widened | the wide layout's tab choice was carried over | the fan's own choice is remembered separately | `711e09b` |
+| Login box could only be closed by the link at the bottom | there was no close button | added a cross at the top right | `2e244d2` |
+| Every six circle jumped to the corner of the screen | the close button and the six circle shared the style name `x` | renamed the button's style | `29d80ed` |
+| New ball animations were cut off | the whole feed was redrawn after every ball | the feed is drawn once, then balls are added one by one | `4cd2427` |
+| AI commentary turned into the built-in lines (status 429) | Groq's free plan allows 100 requests a day per model, and the app asked on every ball | lines are saved and reused, and another model takes over when one is full | `11542cd` |
+| A Gemini key was ignored while a Groq key was set | only one provider was used | Gemini now backs up Groq | `11542cd` |
+| The free server slept when nobody visited | Render stops idle free services | UptimeRobot calls `/api/health` every 5 minutes | monitor setting |
+| The uptime monitor watched the wrong address | it pointed at UptimeRobot's own dashboard | changed it to the app's health address | monitor setting |
+| Balls came too fast to follow | the default is one ball every 2.5 seconds | set `BALL_MS` to `6000` under **Environment** on Render | Render setting |
+
+One message is still seen and needs no fix: `could not bowl: duplicate key` appears for a few seconds during a deploy, while the old and new versions both run.
 
 ## Still to commit
 
