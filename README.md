@@ -62,8 +62,6 @@ Touch and motion follow the device: a four, six or wicket takes over the scorebo
 
 ## AI usage log
 
-**Building it.** Written with Claude Code (Anthropic) over the contest window.
-
 | Stage | What the AI did | What I did |
 | --- | --- | --- |
 | Design | proposed layouts and colour options, using design skills | chose the design, colours and logo |
