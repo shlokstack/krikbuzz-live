@@ -73,4 +73,60 @@ dialog label{display:block;margin-top:12px;font-weight:600;font-size:13.5px}
 dialog label input{display:block;width:100%;margin-top:4px;font-weight:400}
 #autherror{padding:8px 0;min-height:36px}
 .link{display:block;width:100%;min-height:44px;color:var(--accent);text-decoration:underline}
+.hero{position:relative;overflow:hidden}
+.tabs svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- phone: score on top, one section at a time, tabs within thumb reach ---------- */
+[data-layout=phone] .tabs{order:3;border-bottom:0;border-top:1px solid var(--line);padding:0 0 env(safe-area-inset-bottom)}
+[data-layout=phone] .tabs button{flex:1;min-height:58px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;border-bottom:0;border-top:3px solid transparent}
+[data-layout=phone] .tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+[data-layout=phone] .tabs svg{display:block}
+[data-layout=phone] .send{padding-bottom:8px}
+
+/* ---------- tablet and desktop: sections side by side ---------- */
+:is([data-layout=mid],[data-layout=wide]){
+  & .app{display:grid;max-width:1320px;grid-template-rows:auto auto auto minmax(0,1fr)}
+  & .top{grid-area:top;padding-inline:20px}
+  & .hero{grid-area:hero;padding:14px 20px}
+  & #board{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:32px}
+  & #board>.row{grid-column:1;justify-content:flex-start;gap:40px}
+  & #board>.row>div{text-align:left!important}
+  & #board>p{grid-column:1}
+  & .sky{grid-column:2;grid-row:1/4;height:auto;min-height:92px;margin-top:8px;gap:4px}
+  & .num{font-size:52px}
+  & main{display:contents}
+  & .tabs{grid-area:tabs;justify-content:flex-start;gap:4px;padding:0 10px}
+  & [role=tabpanel],& [role=region]{height:auto;min-height:0;overflow-y:auto}
+  & #card,& #ranks,& #chat,& #ask{grid-area:side}
+  & #live{grid-area:live;border-right:1px solid var(--line)}
+}
+[data-layout=mid] .app{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"top top" "hero hero" "live tabs" "live side"}
+[data-layout=wide] .app{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"top top top" "hero hero hero" "card live tabs" "card live side"}
+[data-layout=wide] #card{grid-area:card;border-right:1px solid var(--line)}
+[data-layout=wide] #card[role=region]::before,[data-layout=wide] #live::before,[data-layout=mid] #live::before{display:flex;align-items:center;min-height:46px;padding:0 14px;font-weight:800;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+[data-layout=wide] #card::before{content:"Scorecard"}
+[data-layout=mid] #live::before,[data-layout=wide] #live::before{content:"Live"}
+
+/* ---------- motion: short, and only where something changed ---------- */
+.flash{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(44px,9vw,84px);font-weight:800;font-stretch:66%;letter-spacing:.01em;opacity:0;pointer-events:none}
+.flash.four{background:#1667d0ee}.flash.six{background:#7a2fbdee}.flash.out{background:#b3122fee}
+#conn.on::before{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.feed li.new .b{animation:pop 260ms cubic-bezier(.23,1,.32,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.feed li.big{animation:in 220ms cubic-bezier(.23,1,.32,1),glow 1.4s ease-out}
+@keyframes glow{from{background:#ff9b7d66}}
+.thisover .b:last-child{animation:pop 220ms cubic-bezier(.23,1,.32,1)}
+.bubble.new{animation:rise 200ms cubic-bezier(.23,1,.32,1)}
+.enter{animation:rise 180ms cubic-bezier(.23,1,.32,1)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.buckets button{transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,color 160ms ease}
+dialog{transition:opacity 200ms ease,transform 200ms cubic-bezier(.23,1,.32,1)}
+@starting-style{dialog[open]{opacity:0;transform:scale(.96)}}
+@media(hover:hover) and (pointer:fine){
+  .feed li:not(.note):hover,.ranks li:hover{background:#f8f5f7}
+  .tabs button:hover{color:var(--ink)}
+  .btn:hover{filter:brightness(1.12)}
+  .buckets button:not(:disabled):hover{transform:translateY(-2px)}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

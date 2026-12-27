@@ -11,6 +11,8 @@ let loaded = false;
 let feed = []; // newest first
 let picks = [];
 let retry = 0;
+let shown = null; // the score last drawn, to animate only what changed
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 async function api(path, body) {
   const res = await fetch(path, {
@@ -55,12 +57,47 @@ function renderBoard() {
   $('board').innerHTML = `<div class="row">${small}${big}</div><p class="need">${line}</p><p class="soft">${rate}</p>
     <div class="sky" role="img" aria-label="Runs in each over. A dot marks a wicket.">${bars}</div>`;
 
+  animateScore(now);
+
   const over = now.overs.at(-1);
   $('thisover').innerHTML = over ? `<b>Over ${over.over}</b>${over.balls.map(chip).join('')}` : '<span class="dim">The first ball is coming.</span>';
 }
 
+function animateScore(now) {
+  const next = { key: `${match.game}-${match.innings.length}`, total: `${now.runs}/${now.wickets}`, over: now.overs.length, runs: now.overs.at(-1)?.runs ?? 0 };
+  const before = shown;
+  shown = next;
+  if (!before || before.key !== next.key || still.matches) return;
+  const ease = 'cubic-bezier(.23,1,.32,1)';
+  if (before.total !== next.total) {
+    $('board').querySelector('.num').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease });
+  }
+  const bar = $('board').querySelector('.sky i.now');
+  if (bar && next.runs > (before.over === next.over ? before.runs : 0)) {
+    const from = before.over === next.over ? before.runs / next.runs : 0;
+    bar.style.transformOrigin = 'bottom';
+    bar.animate([{ transform: `scaleY(${from})` }, { transform: 'scaleY(1)' }], { duration: 280, easing: ease });
+  }
+}
+
+// Fours, sixes and wickets take over the scoreboard for a moment.
+function celebrate(b) {
+  const [word, kind] = b.wicket ? ['WICKET', 'out'] : b.runs === 6 ? ['SIX', 'six'] : b.runs === 4 ? ['FOUR', 'four'] : [];
+  if (!word) return;
+  const el = $('flash');
+  el.textContent = word;
+  el.className = `flash ${kind}`;
+  const from = still.matches ? 'none' : 'translateX(-32px)';
+  el.animate([
+    { opacity: 0, transform: from },
+    { opacity: 1, transform: 'none', offset: 0.18 },
+    { opacity: 1, transform: 'none', offset: 0.8 },
+    { opacity: 0, transform: 'none' },
+  ], { duration: 1200, easing: 'cubic-bezier(.23,1,.32,1)' });
+}
+
 function ballItem(b, fresh) {
-  return `<li data-seq="${b.seq}" class="${fresh ? 'new' : ''}"><b>${b.over - 1}.${b.ball}</b>${chip(symbol(b))}<p>${esc(b.commentary || `${b.batter} facing ${b.bowler}`)}</p></li>`;
+  return `<li data-seq="${b.seq}" class="${fresh ? 'new' : ''} ${fresh && (b.wicket || b.runs >= 4) ? 'big' : ''}"><b>${b.over - 1}.${b.ball}</b>${chip(symbol(b))}<p>${esc(b.commentary || `${b.batter} facing ${b.bowler}`)}</p></li>`;
 }
 
 function renderFeed() {
@@ -117,6 +154,7 @@ function connect() {
       if (msg.seq <= lastSeq) return; // never show a ball twice
       lastSeq = msg.seq;
       if (msg.at < openedAt) replayed += 1;
+      else celebrate(msg);
       feed.unshift(msg);
       feed = feed.slice(0, 60);
       $('feed').querySelector('.note:only-child')?.remove();
@@ -127,8 +165,11 @@ function connect() {
       const ball = feed.find((b) => b.seq === msg.seq);
       if (ball) ball.commentary = msg.text;
       const p = $('feed').querySelector(`[data-seq="${msg.seq}"] p`);
-      if (p) p.textContent = msg.text;
-    } else if (msg.type === 'chat') addMessage(msg);
+      if (p) {
+        p.textContent = msg.text;
+        if (!still.matches) p.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 220 });
+      }
+    } else if (msg.type === 'chat') addMessage(msg, true);
     else if (msg.type === 'over') { loadPicks(); loadRanks(); }
     else if (msg.type === 'summary') refresh();
   };
@@ -197,19 +238,19 @@ $('buckets').addEventListener('click', async (e) => {
 });
 
 // ---------- chat and ask ----------
-function bubble(list, name, text, mine) {
+function bubble(list, name, text, mine, fresh = true) {
   const near = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
-  list.insertAdjacentHTML('beforeend', `<li class="bubble ${mine ? 'me' : ''}">${name ? `<b>${esc(name)}</b>` : ''}${esc(text)}</li>`);
+  list.insertAdjacentHTML('beforeend', `<li class="bubble ${mine ? 'me' : ''} ${fresh ? 'new' : ''}">${name ? `<b>${esc(name)}</b>` : ''}${esc(text)}</li>`);
   if (near || mine) list.scrollTop = list.scrollHeight;
   return list.lastElementChild;
 }
 
 const seen = new Set();
-function addMessage(m) {
+function addMessage(m, fresh) {
   if (seen.has(m.id)) return;
   seen.add(m.id);
   $('messages').querySelector('.empty')?.remove();
-  bubble($('messages'), m.name, m.text, m.userId === session?.user.id);
+  bubble($('messages'), m.name, m.text, m.userId === session?.user.id, Boolean(fresh));
 }
 
 async function loadChat() {
@@ -217,7 +258,7 @@ async function loadChat() {
     const { messages } = await api(`${M}/chat`);
     seen.clear();
     $('messages').innerHTML = messages.length ? '' : '<li class="bubble empty">No messages yet. Say something about the match.</li>';
-    messages.forEach(addMessage);
+    messages.forEach((m) => addMessage(m));
     $('messages').scrollTop = $('messages').scrollHeight;
   } catch (e) {
     $('chatmsg').textContent = e.message;
@@ -233,7 +274,7 @@ $('chatform').addEventListener('submit', async (e) => {
   try {
     const { message } = await api(`${M}/chat`, { text });
     $('chattext').value = '';
-    addMessage(message);
+    addMessage(message, true);
   } catch (err) {
     $('chatmsg').textContent = err.message; // the text stays in the box to edit
   }
@@ -279,29 +320,55 @@ if (Speech) {
   });
 }
 
-// ---------- tabs ----------
+// ---------- tabs and layout ----------
+// Phones show one section at a time. Wider screens keep Live (and on desktop the Scorecard)
+// always on screen, and the tabs switch only the side column.
 const tabs = [...document.querySelectorAll('[role=tab]')];
-function show(tab) {
+const panel = (t) => $(t.getAttribute('aria-controls'));
+const wide = matchMedia('(min-width: 1080px) and (min-height: 560px)');
+const mid = matchMedia('(min-width: 720px) and (min-height: 560px)');
+const PINNED = { phone: [], mid: ['t-live'], wide: ['t-live', 't-card'] };
+let layout = 'phone';
+let selected = tabs[0];
+let chosen = tabs[0]; // what the person picked, remembered across layout changes
+
+function show(tab, animate) {
+  const pinned = PINNED[layout];
+  selected = pinned.includes(tab.id) ? tabs.find((t) => t.id === 't-chat') : tab;
   for (const t of tabs) {
-    const on = t === tab;
+    const fixed = pinned.includes(t.id);
+    const on = t === selected;
+    t.hidden = fixed;
     t.setAttribute('aria-selected', String(on));
     t.tabIndex = on ? 0 : -1;
-    $(t.getAttribute('aria-controls')).hidden = !on;
+    const p = panel(t);
+    p.hidden = !fixed && !on;
+    p.setAttribute('role', fixed ? 'region' : 'tabpanel');
+    p.classList.toggle('enter', Boolean(animate) && on);
   }
-  if (tab.id === 't-ranks') { loadRanks(); loadPicks(); }
-  if (tab.id === 't-chat') $('messages').scrollTop = $('messages').scrollHeight;
+  if (selected.id === 't-ranks') { loadRanks(); loadPicks(); }
+  if (selected.id === 't-chat') $('messages').scrollTop = $('messages').scrollHeight;
 }
-tabs.forEach((t, i) => {
-  t.tabIndex = i ? -1 : 0;
-  t.addEventListener('click', () => show(t));
+function applyLayout() {
+  layout = wide.matches ? 'wide' : mid.matches ? 'mid' : 'phone';
+  document.documentElement.dataset.layout = layout;
+  show(chosen);
+}
+tabs.forEach((t) => {
+  // e.detail is 0 for keyboard activation, which should not animate.
+  t.addEventListener('click', (e) => show((chosen = t), e.detail > 0));
   t.addEventListener('keydown', (e) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step) return;
-    const next = tabs[(i + step + tabs.length) % tabs.length];
-    show(next);
+    const open = tabs.filter((x) => !x.hidden);
+    const next = open[(open.indexOf(t) + step + open.length) % open.length];
+    show((chosen = next));
     next.focus();
   });
 });
+wide.addEventListener('change', applyLayout);
+mid.addEventListener('change', applyLayout);
+applyLayout();
 
 // ---------- account ----------
 let creating = false;

@@ -56,6 +56,16 @@ A free Render service sleeps when idle. Point an uptime monitor at `/api/health`
 | AI commentary | 15 of 25 balls written by the model, the rest by the built-in template |
 | Offline, in Chrome | the last score still shows after a reload with no network |
 
+## Phone and desktop layouts
+
+| Screen | Layout |
+| --- | --- |
+| Phone | score on top, one section at a time, tab bar at the bottom within thumb reach |
+| Tablet | live feed always on screen, the other sections switch beside it |
+| Desktop | scorecard, live feed and leaderboard, chat and Ask in three columns under a wide scoreboard |
+
+Motion marks what changed: the score ticks, the current over's bar grows, new balls slide in, and a four, six or wicket takes over the scoreboard for a moment. It is turned off or reduced for people who ask their device for less motion.
+
 ## API
 
 | Request | Who | Notes |
